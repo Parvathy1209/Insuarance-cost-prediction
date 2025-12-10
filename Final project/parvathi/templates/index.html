@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Insurance Cost Prediction</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='46' fill='%233b82f6'/><text x='50' y='60' font-size='54' text-anchor='middle' fill='white'>ℹ️</text></svg>">
+    <meta name="theme-color" content="#0f172a">
+</head>
+<body>
+  <div class="app-shell">
+    <div class="orb one"></div>
+    <div class="orb two"></div>
+    <div class="orb three"></div>
+    <header class="header">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>
+          <div class="title">Health Insurance Cost Predictor</div>
+          <div class="subtitle">Fast, simple, and privacy-friendly prediction tool</div>
+        </div>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>Enter your details</h2>
+        <form action="/predict" method="post" novalidate>
+          <div class="form-row">
+            <div>
+              <label class="label">Age</label>
+              <input class="input" type="number" name="age" min="0" max="120" placeholder="e.g. 35" required>
+              <div class="helper">Age in years</div>
+            </div>
+            <div>
+              <label class="label">BMI</label>
+              <input class="input" type="number" name="bmi" step="0.1" min="10" max="60" placeholder="e.g. 26.5" required>
+              <div class="helper">Body Mass Index</div>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div>
+              <label class="label">Sex</label>
+              <select class="select" name="sex" required>
+                <option value="" disabled selected>Select</option>
+                <option value="0">Male</option>
+                <option value="1">Female</option>
+              </select>
+            </div>
+            <div>
+              <label class="label">Smoker</label>
+              <select class="select" name="smoker" required>
+                <option value="" disabled selected>Select</option>
+                <option value="0">No</option>
+                <option value="1">Yes</option>
+              </select>
+            </div>
+          </div>
+
+          <div>
+            <label class="label">Region</label>
+            <select class="select" name="region" required>
+              <option value="" disabled selected>Select your region</option>
+              <option value="1">Northeast</option>
+              <option value="2">Northwest</option>
+              <option value="3">Southeast</option>
+              <option value="4">Southwest</option>
+            </select>
+            <div class="helper">Matches your model encoding (1-4)</div>
+          </div>
+
+          <div class="actions">
+            <button class="button" type="submit">Predict Cost</button>
+          </div>
+        </form>
+
+        {% if prediction_text %}
+          {% if 'Error' in prediction_text %}
+            <div class="error" id="resultBox">{{ prediction_text }}</div>
+          {% else %}
+            <div class="result" id="resultBox">{{ prediction_text }}</div>
+            {% if risk_level in ['medium','high'] %}
+              <div class="warning-banner {{ 'danger' if risk_level == 'high' else 'caution' }}">
+                <span class="icon">{% if risk_level == 'high' %}🚨{% else %}⚠️{% endif %}</span>
+                <div>
+                  <div class="wb-title">{{ 'High risk' if risk_level == 'high' else 'Elevated risk' }}</div>
+                  {% if risk_factors and risk_factors|length > 0 %}
+                    <div class="wb-text">Factors: {{ risk_factors|join(', ') }}</div>
+                  {% else %}
+                    <div class="wb-text">Consider reviewing lifestyle to lower costs.</div>
+                  {% endif %}
+                </div>
+              </div>
+            {% elif risk_level == 'low' %}
+              <div class="success-banner">
+                <span class="icon">✅</span>
+                <div>
+                  <div class="sb-title">Low risk</div>
+                  <div class="sb-text">Your inputs suggest a generally healthy profile.</div>
+                </div>
+              </div>
+            {% endif %}
+          {% endif %}
+        {% endif %}
+      </section>
+
+      <aside class="side">
+        <div class="card">
+          <h2>About</h2>
+          <p class="helper">This tool uses your trained model (`insurance_model.pkl`) to estimate health insurance costs. No data is stored.</p>
+        </div>
+        
+        <div class="kpi">
+          <div class="dot"></div>
+          <div>
+            <div class="text">Model file</div>
+            <div class="value">Loaded</div>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="dot" style="background:#a78bfa;"></div>
+          <div>
+            <div class="text">Responsive UI</div>
+            <div class="value">Mobile-ready</div>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>
